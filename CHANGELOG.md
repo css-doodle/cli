@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.15.0] - 2026-11-30
+
 ### Added
 
 - Accept `jpg` as an output format, e.g. `-o result.jpg` or `-f jpg`
@@ -260,7 +262,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Support for `.css` and `.cssd` file types
 - File watching for live reload during preview
 
-[Unreleased]: https://github.com/css-doodle/cli/compare/v1.14.0...HEAD
+[Unreleased]: https://github.com/css-doodle/cli/compare/v1.15.0...HEAD
+[1.15.0]: https://github.com/css-doodle/cli/compare/v1.14.0...v1.15.0
 [1.14.0]: https://github.com/css-doodle/cli/compare/v1.13.0...v1.14.0
 [1.13.0]: https://github.com/css-doodle/cli/compare/v1.12.1...v1.13.0
 [1.12.1]: https://github.com/css-doodle/cli/compare/v1.12.0...v1.12.1
