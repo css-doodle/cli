@@ -27,6 +27,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `config set browserPath` reports a path that doesn't exist or isn't a file
 - Lowercase the descriptions of `render` options to match the others, and mention videos in the `render` description
 - Save the configurations under `$XDG_CONFIG_HOME` when it's set, instead of always in `~/.config`
+- Upgrade the bundled css-doodle to 0.72.1. It removes `@shaders` and some functions, e.g. `$px()`, renames others, e.g. `@flipH` to `@flip.x`, and
+  draws other `@palette` colors for the same seed; run `cssd use 0.70.0` to keep the old results
+- Upgrade puppeteer-core to 25.19.0
 
 ### Fixed
 
