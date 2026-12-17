@@ -7,6 +7,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- Upgrade the bundled css-doodle to 0.75.0. It drops `//` comments and `@mirror`, moves `@doodle.wrap` into the wallpaper addon, e.g.
+  `@use: wallpaper`, and renames `@scene` `drag:` to `orbit:`; run `cssd use 0.72.1` to keep the old behavior
+- Upgrade puppeteer-core to 26.2.0
+
 ## [1.15.0] - 2026-11-30
 
 ### Added
