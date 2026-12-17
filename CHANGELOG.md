@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.16.0] - 2026-12-17
+
 ### Changed
 
 - Upgrade the bundled css-doodle to 0.75.0. It drops `//` comments and `@mirror`, moves `@doodle.wrap` into the wallpaper addon, e.g.
@@ -268,7 +270,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Support for `.css` and `.cssd` file types
 - File watching for live reload during preview
 
-[Unreleased]: https://github.com/css-doodle/cli/compare/v1.15.0...HEAD
+[Unreleased]: https://github.com/css-doodle/cli/compare/v1.16.0...HEAD
+[1.16.0]: https://github.com/css-doodle/cli/compare/v1.15.0...v1.16.0
 [1.15.0]: https://github.com/css-doodle/cli/compare/v1.14.0...v1.15.0
 [1.14.0]: https://github.com/css-doodle/cli/compare/v1.13.0...v1.14.0
 [1.13.0]: https://github.com/css-doodle/cli/compare/v1.12.1...v1.13.0
