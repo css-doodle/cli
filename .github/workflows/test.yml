@@ -22,7 +22,10 @@ jobs:
         timeout-minutes: 5
         steps:
             - uses: actions/checkout@v5
+            # other versions format the HTML differently
             - uses: denoland/setup-deno@v2
+              with:
+                  deno-version: 2.6.3
             - run: deno lint
             - run: deno fmt --check
 
