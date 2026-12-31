@@ -7,12 +7,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Show the seed in the title of the preview window, e.g. `code.css (600x600) seed 1702`, to render the same picture with `--seed`
+- Show the warnings css-doodle reports about the code, e.g. `unknown @foo() (4:8)`, and the errors thrown on the page at the bottom of the preview
+  window, and print them in the terminal once each time they change
+- Press `S` in the preview window to save a PNG of the doodle with its seed, e.g. `code-1702.png`, drawn as `cssd render` draws it
+
 ### Changed
 
+- Keep the seed in the preview window when the file changes, so an edit only changes what it edits instead of drawing another variation. Click the
+  doodle for a new seed
 - Upgrade the bundled css-doodle to 0.77.3. It reads live numbers from custom properties in `@paint` and `@scene`, e.g. `var(--blur)`, adds `uv()` to
   `@paint`, `shade` to `@scene`, and `@tween()`, and changes its license from MIT to MPL-2.0. An `@scene` now takes every turn of a `rotate`, e.g.
   `rotate: x 60, z 20`, instead of only the last one; run `cssd use 0.75.0` to keep the old behavior
 - Upgrade puppeteer-core to 26.3.0
+
+### Fixed
+
+- Accept connections to the preview server only from its own window, so other pages in the browser can't read the previewed file
 
 ## [1.16.0] - 2026-12-17
 

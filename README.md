@@ -50,6 +50,16 @@ cssd run code.css --fullscreen
 cssd preview code.css
 ```
 
+The doodle keeps its seed while you edit the file, so an edit only changes what it edits. Click the doodle to draw another seed. The window title
+shows the seed, e.g. `code.css (600x600) seed 1702`, to render the same picture with `cssd render code.css --seed 1702`. A seed in the code, `@seed`,
+wins over both.
+
+The warnings css-doodle reports about the code, e.g. `unknown @foo() (4:8)`, and the errors thrown on the page show at the bottom of the window, and
+in the terminal. Click them to see them all. In fullscreen they're only in the terminal.
+
+Press `S` to save a PNG of the doodle in the current directory, named as `render` names it, e.g. `code-1702.png`. It's drawn as `render` draws it,
+with the seed and the size of the window.
+
 The `run` can be omitted if you just want to preview.
 
 ```bash

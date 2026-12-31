@@ -15,32 +15,102 @@
                 place-items: center;
                 background: #282828;
             }
+            #problems {
+                position: fixed;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                max-height: 50%;
+                overflow: auto;
+                padding: 6px 10px;
+                background: rgb(20 20 20 / 0.9);
+                color: #e5c07b;
+                font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+                cursor: pointer;
+            }
+            #problems[hidden] {
+                display: none;
+            }
+            #problems .error {
+                color: #ff7b72;
+            }
+            /* One line until clicked. */
+            #problems:not(.open) > div {
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            #problems:not(.open) > div:nth-child(n+2) {
+                display: none;
+            }
+            #problems .more {
+                float: right;
+                margin-left: 1em;
+                opacity: 0.6;
+            }
+            #problems.open .more {
+                display: none;
+            }
+            #status {
+                position: fixed;
+                top: 10px;
+                left: 50%;
+                translate: -50% 0;
+                max-width: calc(100% - 40px);
+                padding: 4px 10px;
+                border-radius: 4px;
+                background: rgb(20 20 20 / 0.9);
+                color: #ddd;
+                font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                pointer-events: none;
+            }
+            #status[hidden] {
+                display: none;
+            }
+            #status.error {
+                color: #ff7b72;
+            }
         </style>
     </head>
     <body>
         <div id="container"></div>
+        <div id="problems" role="status" title="Click to show all" hidden></div>
+        <div id="status" role="status" hidden></div>
 
         <script type="module">
-            import('/css-doodle');
-
             const MIN_SIZE = 400;
             const MAX_SIZE = 800;
 
             let doodle;
-            let autoResize = true;
+            let ws;
             const query = new URLSearchParams(location.search);
+            const fullscreen = Boolean(query.get('fullscreen'));
+            let autoResize = !fullscreen;
 
-            if (query.get('fullscreen')) {
-                autoResize = false;
-            }
+            const title = query.get('title') || 'css-doodle';
+            document.title = title;
 
-            const title = query.get('title');
-            if (title) {
-                document.title = title;
-            }
+            // The seed stays while the file changes, so an edit shows only what it changed,
+            // and a click on the doodle draws another one. A seed in the code, `@seed`, wins over it.
+            let seed = query.get('seed') ?? newSeed();
+
+            // What css-doodle reports about the code, and the errors thrown on the page, since the last update.
+            // Shown at the bottom of the window and printed in the terminal.
+            const problems = new Map();
+            let rendered = '';
+            const problemsBox = document.getElementById('problems');
+            problemsBox.addEventListener('click', () => problemsBox.classList.toggle('open'));
+            window.addEventListener('error', (e) => addProblem(e.message, 'error'));
+            window.addEventListener('unhandledrejection', (e) => addProblem(String(e.reason?.message ?? e.reason), 'error'));
+
+            await import('/css-doodle');
+            await customElements.whenDefined('css-doodle');
 
             const instance = query.get('instance');
-            const ws = new WebSocket(`ws://${location.host}?instance=${instance}`);
+            ws = new WebSocket(`ws://${location.host}?instance=${instance}`);
             ws.addEventListener('message', handleMessages);
 
             ws.addEventListener('open', () => {
@@ -57,26 +127,121 @@
                 let { data, type } = input;
                 switch (type) {
                     case 'update': {
-                        if (doodle && doodle.update) {
-                            doodle.update(data);
-                        } else {
-                            doodle = document.createElement('css-doodle');
-
-                            doodle.addEventListener('render', () => {
-                                updateWindow();
-                            });
-
-                            const seed = query.get('seed');
-                            if (seed !== null) {
-                                doodle.setAttribute('seed', seed);
-                            }
-                            doodle.innerHTML = `<template>${data}</template>`;
-                            doodle.setAttribute('click-to-update', '');
-                            doodle.setAttribute('experimental', '');
-                            container.appendChild(doodle);
-                        }
+                        show(data);
+                        break;
+                    }
+                    case 'exported': {
+                        exporting = false;
+                        showStatus(`saved ${input.output}`);
+                        break;
+                    }
+                    case 'export-error': {
+                        exporting = false;
+                        showStatus(`not saved: ${input.message}`, 'error');
+                        break;
                     }
                 }
+            }
+
+            // S, or Cmd/Ctrl+S, saves a PNG of the doodle with its seed, as `cssd render` would.
+            let exporting = false;
+            window.addEventListener('keydown', (e) => {
+                if (e.key.toLowerCase() !== 's' || e.altKey || e.shiftKey || (e.metaKey && e.ctrlKey)) {
+                    return;
+                }
+                e.preventDefault();
+                if (exporting || !doodle || ws.readyState !== WebSocket.OPEN) {
+                    return;
+                }
+                exporting = true;
+                showStatus('saving…', '', 0);
+                ws.send(JSON.stringify({ type: 'export', seed: doodle.seed, width: innerWidth, height: innerHeight }));
+            });
+
+            const statusBox = document.getElementById('status');
+            let statusTimer;
+
+            function showStatus(text, type = '', time = 2500) {
+                clearTimeout(statusTimer);
+                statusBox.textContent = text;
+                statusBox.className = type;
+                statusBox.hidden = false;
+                if (time) {
+                    statusTimer = setTimeout(() => statusBox.hidden = true, time);
+                }
+            }
+
+            function show(code) {
+                if (!doodle) {
+                    doodle = document.createElement('css-doodle');
+                    // Set before it's added, as changing the seed of a drawn doodle draws it again.
+                    doodle.setAttribute('seed', seed);
+                    doodle.setAttribute('experimental', '');
+                    doodle.addEventListener('beforeUpdate', () => problems.clear());
+                    doodle.addEventListener('warn', (e) => problems.set(describe(e.detail), 'warn'));
+                    doodle.addEventListener('render', () => {
+                        updateWindow();
+                        report();
+                    });
+                    doodle.addEventListener('click', reseed);
+                    container.appendChild(doodle);
+                }
+                rendered = code;
+                try {
+                    doodle.update(code);
+                } catch (e) {
+                    addProblem(e.message, 'error');
+                }
+            }
+
+            // As css-doodle prints it, e.g. `unknown @foo() (1:41)`. The position is a zero-based
+            // [column, line], or an index into the code.
+            function describe({ message, pos, index }) {
+                if (!Array.isArray(pos) && Number.isInteger(index) && index >= 0) {
+                    const lines = rendered.slice(0, index).split('\n');
+                    pos = [lines.at(-1).length, lines.length - 1];
+                }
+                return Array.isArray(pos) ? `${message} (${pos[1] + 1}:${pos[0] + 1})` : String(message);
+            }
+
+            function addProblem(text, type) {
+                problems.set(text, type);
+                report();
+            }
+
+            function report() {
+                const list = [...problems];
+                if (ws?.readyState === WebSocket.OPEN) {
+                    ws.send(JSON.stringify({ type: 'problems', list }));
+                }
+                const lines = list.map(([text, type]) => {
+                    const line = document.createElement('div');
+                    line.className = type;
+                    line.textContent = `${type === 'error' ? '✗' : '⚠'} ${text}`;
+                    return line;
+                });
+                if (lines.length > 1) {
+                    const more = document.createElement('span');
+                    more.className = 'more';
+                    more.textContent = `+${lines.length - 1} more`;
+                    lines[0].prepend(more);
+                }
+                problemsBox.replaceChildren(...lines);
+                problemsBox.hidden = fullscreen || !list.length;
+            }
+
+            function newSeed() {
+                return String(Date.now());
+            }
+
+            function reseed() {
+                let next = newSeed();
+                if (next === seed) {
+                    next = String(Number(next) + 1);
+                }
+                seed = next;
+                // css-doodle draws it again when the seed changes.
+                doodle.setAttribute('seed', seed);
             }
 
             function clamp(value, min, max) {
@@ -84,8 +249,11 @@
             }
 
             function updateWindow() {
+                if (!doodle) {
+                    return;
+                }
                 let { width, height } = doodle.getBoundingClientRect();
-                document.title = title + ` (${Math.round(width)}x${Math.round(height)})`;
+                document.title = `${title} (${Math.round(width)}x${Math.round(height)}) seed ${doodle.seed}`;
 
                 if (autoResize) {
                     autoResize = false;
@@ -100,7 +268,7 @@
                 }
             }
 
-            if (!query.get('fullscreen')) {
+            if (!fullscreen) {
                 window.addEventListener('resize', updateWindow);
             }
         </script>
