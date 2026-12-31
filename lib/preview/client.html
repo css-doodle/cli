@@ -255,7 +255,7 @@
                 let { width, height } = doodle.getBoundingClientRect();
                 document.title = `${title} (${Math.round(width)}x${Math.round(height)}) seed ${doodle.seed}`;
 
-                if (autoResize) {
+                if (autoResize && width && height) {
                     autoResize = false;
                     const [w, h] = (query.get('window') ?? '').split('x').map(Number);
                     width = w || clamp(width, MIN_SIZE, MAX_SIZE);

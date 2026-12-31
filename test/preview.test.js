@@ -104,6 +104,17 @@ describe('preview window', { skip: !executablePath && 'no browser found' }, () =
         await fs.writeFile(source, '@grid: 3 / 200px; background: hsl(@r(360) 70% 60%);');
     });
 
+    it('starts with an empty file, and draws it once it has code', async () => {
+        await fs.writeFile(source, '');
+        page = await browser.newPage();
+        await page.goto(`${url}/?title=abc.css&instance=test`);
+        await waitFor(() => document.querySelector('css-doodle'));
+        assert.strictEqual(await page.$eval('#problems', (el) => el.hidden), true);
+        await fs.writeFile(source, '@grid: 3 / 200px; background: hsl(@r(360) 70% 60%);');
+        await waitFor(() => document.querySelector('css-doodle').grid?.x === 3);
+        await waitFor(() => document.title.includes('(200x200)'));
+    });
+
     it('shows the seed in the title', async () => {
         await open();
         const seed = await seedOf();
