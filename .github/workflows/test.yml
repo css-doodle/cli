@@ -17,6 +17,15 @@ concurrency:
     cancel-in-progress: true
 
 jobs:
+    lint:
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        steps:
+            - uses: actions/checkout@v5
+            - uses: denoland/setup-deno@v2
+            - run: deno lint
+            - run: deno fmt --check
+
     test:
         name: ${{ matrix.os }}
         runs-on: ${{ matrix.os }}
