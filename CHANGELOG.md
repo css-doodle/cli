@@ -22,6 +22,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   `@paint`, `shade` to `@scene`, and `@tween()`, and changes its license from MIT to MPL-2.0. An `@scene` now takes every turn of a `rotate`, e.g.
   `rotate: x 60, z 20`, instead of only the last one; run `cssd use 0.75.0` to keep the old behavior
 - Upgrade puppeteer-core to 26.3.0
+- Render and preview doodles in light mode whatever mode the system is in, so the same seed draws the same picture on every machine. On a system in
+  dark mode, the transparent parts of JPEG images and videos are now white instead of `#121212`, and a doodle with
+  `@media (prefers-color-scheme: dark)` is drawn without it
 - Open the preview on an empty `.css` or `.cssd` file, and draw it once it's saved with code
 - Start faster for the commands that don't open a browser, e.g. `config` and `parse`
 
@@ -30,6 +33,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Keep a config file that can't be parsed, instead of overwriting it with the browser found, and report where it is
 - Report a `browserPath` in config that's missing, and keep it, instead of replacing it with the browser found
 - Run when the config directory can't be written, e.g. in a container with a read-only home, instead of failing on every command
+- Keep the page white behind the HTML piped to `render` when the system is in dark mode, as it is for an HTML file
 - Leave out the color codes when the errors and warnings are saved to a file, e.g. `2> errors.txt`
 - Don't report an error of the preview server when the preview is stopped by a signal
 - Accept connections to the preview server only from its own window, so other pages in the browser can't read the previewed file

@@ -97,7 +97,7 @@ cssd render <<< '@grid: 3/400px; background: @p(red, blue)'
 ```
 
 Without `-o`, the output filename includes the seed of the doodle (e.g. `code-1702.png`), so you can pass it back with `--seed` to render the same
-result again.
+result again. Doodles are always rendered and previewed in light mode, so the result doesn't depend on the mode of the system.
 
 Time values accept `ms`, `s`, or `m` units and decimals, e.g. `500ms`, `1.5s`, `1m`. A number without unit is in milliseconds.
 

@@ -3,9 +3,11 @@ import assert from 'node:assert';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { Buffer } from 'node:buffer';
 import process from 'node:process';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
+import { inflateSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 
 // Use a fresh config so a custom css-doodle version doesn't affect the result,
@@ -59,6 +61,19 @@ function readMp4(buf) {
     };
     walk(0, buf.length);
     return info;
+}
+
+// The color of the top left pixel. It's stored as it is, since the filters of PNG have nothing before it to refer to.
+function readFirstPixel(png) {
+    const data = [];
+    for (let i = 8; i < png.length;) {
+        const size = png.readUInt32BE(i);
+        if (png.toString('latin1', i + 4, i + 8) === 'IDAT') {
+            data.push(png.subarray(i + 8, i + 8 + size));
+        }
+        i += size + 12;
+    }
+    return [...inflateSync(Buffer.concat(data)).subarray(1, 4)];
 }
 
 // Chrome only writes a frame when something changes on the page,
@@ -119,5 +134,38 @@ describe('record', { skip: !browser && 'no browser found' }, () => {
         }
         const info = readMp4(await fs.readFile(output));
         assert.ok(info.frames >= minFrames(45), `expected about 60 frames, got ${info.frames}`);
+    });
+});
+
+describe('render in dark mode', { skip: !browser && 'no browser found' }, () => {
+    async function renderFirstPixel(name, type, code) {
+        const output = path.join(tmpDir, `${name}.png`);
+        // Chrome takes the mode from the system, so force the dark one, 0, in Chrome.
+        defaultAppArgs.push('--blink-settings=preferredColorScheme=0');
+        try {
+            const options = { output, type, quiet: true, yes: true };
+            await prepareOutput(options);
+            await render(code, options);
+        } finally {
+            defaultAppArgs.pop();
+        }
+        return readFirstPixel(await fs.readFile(output));
+    }
+
+    it('should draw the doodle as in light mode', async () => {
+        const code = `
+            :doodle { @size: 50px; background: rgb(0, 0, 255) }
+            @media (prefers-color-scheme: dark) { :doodle { background: rgb(255, 0, 0) } }
+        `;
+        assert.deepStrictEqual(await renderFirstPixel('dark-doodle', 'css', code), [0, 0, 255]);
+    });
+
+    it('should keep the page white behind the HTML from stdin', async () => {
+        assert.deepStrictEqual(await renderFirstPixel('dark-html', 'stdin', '<!doctype html><p>'), [255, 255, 255]);
+    });
+
+    it('should leave the dark mode to the HTML from stdin', async () => {
+        const code = '<!doctype html><style>@media (prefers-color-scheme: dark) { html { background: rgb(0, 255, 0) } }</style>';
+        assert.deepStrictEqual(await renderFirstPixel('dark-style', 'stdin', code), [0, 255, 0]);
     });
 });
