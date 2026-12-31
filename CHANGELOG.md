@@ -13,6 +13,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Show the warnings css-doodle reports about the code, e.g. `unknown @foo() (4:8)`, and the errors thrown on the page at the bottom of the preview
   window, and print them in the terminal once each time they change
 - Press `S` in the preview window to save a PNG of the doodle with its seed, e.g. `code-1702.png`, drawn as `cssd render` draws it
+- Add `-n, --vary <count>` option to `render` to show several random variations in one image, labeled with their seeds, to choose one and render it
+  with `--seed`
 
 ### Changed
 

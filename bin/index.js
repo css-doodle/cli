@@ -96,6 +96,7 @@ program
     .option('-f, --format <format>', 'output format, `png|webp|jpeg|jpg` for images, `mp4` for videos (`gif|webm` are deprecated)')
     .option('-y, --yes', 'overwrite the output file if it already exists without prompting')
     .option('--seed <seed>', 'seed for the random functions, to reproduce a result (only for css-doodle source code)')
+    .option('-n, --vary <count>', 'show several random variations in one image, labeled with their seeds, up to `100`')
     .action(handleRender);
 
 const generate = program

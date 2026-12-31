@@ -83,6 +83,7 @@ Generate an image/video from the css-doodle source file. The source file can be 
 - `-f, --format <format>`: Output format, `png|webp|jpeg|jpg` for images, `mp4` for videos (`gif|webm` are deprecated)
 - `-y, --yes`: Overwrite the output file if it already exists without prompting
 - `--seed <seed>`: Seed for the random functions, to reproduce a result (only for css-doodle source code)
+- `-n, --vary <count>`: Show several random variations in one image, labeled with their seeds, up to `100` (only for css-doodle source code)
 
 ```bash
 cssd render
@@ -98,6 +99,16 @@ cssd render <<< '@grid: 3/400px; background: @p(red, blue)'
 
 Without `-o`, the output filename includes the seed of the doodle (e.g. `code-1702.png`), so you can pass it back with `--seed` to render the same
 result again. Doodles are always rendered and previewed in light mode, so the result doesn't depend on the mode of the system.
+
+To choose from random variations of the same code, put them in one image, then render the one you like with its seed. A `@seed` in the code has to be
+removed first.
+
+```bash
+# 9 variations in code-variations.png, labeled with their seeds
+cssd render code.css --vary 9
+
+cssd render code.css --seed 88031
+```
 
 Time values accept `ms`, `s`, or `m` units and decimals, e.g. `500ms`, `1.5s`, `1m`. A number without unit is in milliseconds.
 
