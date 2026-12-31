@@ -3,7 +3,7 @@
 import process from 'node:process';
 import { Command } from 'commander';
 import { pkg } from '../lib/static.js';
-import { log, style, suggestSimilar } from '../lib/utils.js';
+import { errorStyle, log, style, suggestSimilar } from '../lib/utils.js';
 
 import {
     handleDisplayConfig,
@@ -66,7 +66,7 @@ program
     })
     .configureOutput({
         outputError(str, write) {
-            write(style.red(`✗ ${String(str).replace(/^error: /, '')}`));
+            write(errorStyle.red(`✗ ${String(str).replace(/^error: /, '')}`));
         },
     });
 

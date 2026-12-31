@@ -25,6 +25,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Keep a config file that can't be parsed, instead of overwriting it with the browser found, and report where it is
+- Report a `browserPath` in config that's missing, and keep it, instead of replacing it with the browser found
+- Run when the config directory can't be written, e.g. in a container with a read-only home, instead of failing on every command
+- Leave out the color codes when the errors and warnings are saved to a file, e.g. `2> errors.txt`
+- Don't report an error of the preview server when the preview is stopped by a signal
 - Accept connections to the preview server only from its own window, so other pages in the browser can't read the previewed file
 
 ## [1.16.0] - 2026-12-17

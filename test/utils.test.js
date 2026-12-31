@@ -1,6 +1,8 @@
-import { describe, it } from 'node:test';
+import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert';
-import { checkExists, readTime, suggestSimilar } from '../lib/utils.js';
+import process from 'node:process';
+import { Writable } from 'node:stream';
+import { checkExists, createStyle, readTime, suggestSimilar } from '../lib/utils.js';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -99,5 +101,32 @@ describe('suggestSimilar', () => {
     it('returns undefined when nothing is close', () => {
         assert.strictEqual(suggestSimilar('foobar', commands), undefined);
         assert.strictEqual(suggestSimilar('help', commands), undefined);
+    });
+});
+
+describe('createStyle', () => {
+    // These win over the kind of the stream.
+    const names = ['FORCE_COLOR', 'NO_COLOR', 'NODE_DISABLE_COLORS'];
+    const env = Object.fromEntries(names.map((name) => [name, process.env[name]]));
+
+    before(() => names.forEach((name) => delete process.env[name]));
+
+    after(() => {
+        for (const name of names) {
+            if (env[name] !== undefined) process.env[name] = env[name];
+        }
+    });
+
+    it('uses colors in a terminal only', () => {
+        const terminal = Object.assign(new Writable(), { isTTY: true, getColorDepth: () => 24 });
+        assert.strictEqual(createStyle(terminal).red('a'), '\x1b[31ma\x1b[39m');
+        assert.strictEqual(createStyle(new Writable()).red('a'), 'a');
+    });
+
+    it("doesn't carry a style over to the next one", () => {
+        const terminal = Object.assign(new Writable(), { isTTY: true, getColorDepth: () => 24 });
+        const style = createStyle(terminal);
+        style.bold;
+        assert.strictEqual(style.red('a'), '\x1b[31ma\x1b[39m');
     });
 });
