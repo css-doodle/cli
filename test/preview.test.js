@@ -1,4 +1,4 @@
-import { after, afterEach, before, describe, it } from 'node:test';
+import { after, afterEach, before, beforeEach, describe, it } from 'node:test';
 import assert from 'node:assert';
 import fs from 'node:fs/promises';
 import os from 'node:os';
@@ -60,30 +60,34 @@ describe('getExportOutput', () => {
 // The preview server on a file, and its page in a headless browser, as `cssd run` opens it.
 describe('preview window', { skip: !executablePath && 'no browser found' }, () => {
     const source = path.join(tmpDir, 'abc.css');
-    let browser, server, page, url;
-    let output = '';
+    let browser, server, page, url, output;
 
     before(async () => {
-        await fs.writeFile(source, '@grid: 3 / 200px; background: hsl(@r(360) 70% 60%);');
-        server = fork(previewServerPath, [source, 'abc'], { stdio: ['ignore', 'pipe', 'pipe', 'ipc'], cwd: tmpDir });
-        server.stdout.on('data', (data) => output += data);
-        server.stderr.on('data', (data) => output += data);
-        [{ url }] = await once(server, 'message');
         browser = await puppeteer.launch({ executablePath, headless: true, args: defaultAppArgs });
     });
 
     after(async () => {
         await browser?.close();
-        // Windows can't remove the directory while the server is still running in it.
-        if (server?.kill()) await once(server, 'exit');
+    });
+
+    // A server for each test, since it stops when its window is closed and no other opens in a second,
+    // which takes longer on a slow runner.
+    beforeEach(async () => {
+        output = '';
+        await fs.writeFile(source, '@grid: 3 / 200px; background: hsl(@r(360) 70% 60%);');
+        server = fork(previewServerPath, [source, 'abc'], { stdio: ['ignore', 'pipe', 'pipe', 'ipc'], cwd: tmpDir });
+        server.stdout.on('data', (data) => output += data);
+        server.stderr.on('data', (data) => output += data);
+        [{ url }] = await once(server, 'message');
     });
 
     afterEach(async () => {
         await page?.close();
         page = null;
+        // Windows can't remove the directory while the server is still running in it.
+        if (server?.kill()) await once(server, 'exit');
     });
 
-    // The same instance each time, so the server doesn't take a closed page for a closed window.
     async function open(params = '') {
         page = await browser.newPage();
         await page.goto(`${url}/?title=abc.css&instance=test${params}`);
@@ -102,7 +106,6 @@ describe('preview window', { skip: !executablePath && 'no browser found' }, () =
         await fs.writeFile(source, '@grid: 4 / 200px; background: hsl(@r(360) 70% 60%);');
         await waitFor(() => document.querySelector('css-doodle').grid.x === 4);
         assert.strictEqual(await seedOf(), seed);
-        await fs.writeFile(source, '@grid: 3 / 200px; background: hsl(@r(360) 70% 60%);');
     });
 
     it('starts with an empty file, and draws it once it has code', async () => {
@@ -189,7 +192,6 @@ describe('preview window', { skip: !executablePath && 'no browser found' }, () =
         await waitFor(() => document.getElementById('problems').textContent.includes('@bar()'));
         assert.strictEqual(await problemsText(), '');
         await waitForOutput(/⚠ unknown @bar\(\)/);
-        await fs.writeFile(source, '@grid: 3 / 200px; background: hsl(@r(360) 70% 60%);');
     });
 
     it('saves a PNG of the doodle with its seed on S', async () => {
