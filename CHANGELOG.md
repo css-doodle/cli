@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.17.0] - 2027-01-02
+
 ### Added
 
 - Show the seed in the title of the preview window, e.g. `code.css (600x600) seed 1702`, to render the same picture with `--seed`
@@ -306,7 +308,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Support for `.css` and `.cssd` file types
 - File watching for live reload during preview
 
-[Unreleased]: https://github.com/css-doodle/cli/compare/v1.16.0...HEAD
+[Unreleased]: https://github.com/css-doodle/cli/compare/v1.17.0...HEAD
+[1.17.0]: https://github.com/css-doodle/cli/compare/v1.16.0...v1.17.0
 [1.16.0]: https://github.com/css-doodle/cli/compare/v1.15.0...v1.16.0
 [1.15.0]: https://github.com/css-doodle/cli/compare/v1.14.0...v1.15.0
 [1.14.0]: https://github.com/css-doodle/cli/compare/v1.13.0...v1.14.0
