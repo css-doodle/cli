@@ -43,7 +43,7 @@
     "dependencies": {
         "@puppeteer/browsers": "^3.3.3",
         "commander": "^15.1.0",
-        "css-doodle": "^0.77.3",
+        "css-doodle": "^0.79.0",
         "node-watch": "^0.7.4",
         "puppeteer-core": "^26.3.0",
         "ws": "^8.23.4"

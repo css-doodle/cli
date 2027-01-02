@@ -20,9 +20,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Keep the seed in the preview window when the file changes, so an edit only changes what it edits instead of drawing another variation. Click the
   doodle for a new seed
-- Upgrade the bundled css-doodle to 0.77.3. It reads live numbers from custom properties in `@paint` and `@scene`, e.g. `var(--blur)`, adds `uv()` to
-  `@paint`, `shade` to `@scene`, and `@tween()`, and changes its license from MIT to MPL-2.0. An `@scene` now takes every turn of a `rotate`, e.g.
-  `rotate: x 60, z 20`, instead of only the last one; run `cssd use 0.75.0` to keep the old behavior
+- Upgrade the bundled css-doodle to 0.79.0. It reads live numbers from custom properties in `@paint` and `@scene`, e.g. `var(--blur)`, adds `uv()` to
+  `@paint`, `shade` to `@scene`, `state` to both, `@tween()`, and `@mouse`, and changes its license from MIT to MPL-2.0. Some code needs a change or
+  draws another picture; run `cssd use 0.75.0` to keep the old behavior:
+  - An `@scene` takes every turn of a `rotate`, e.g. `rotate: x 60, z 20`, instead of only the last one
+  - `@R` draws another pattern for the same seed
+  - Addons load with `@use: addon/vines` instead of `@use: vines`, and from release 2. Write `@use: addon@1/gradient-2d` for the ones of release 1
 - Upgrade puppeteer-core to 26.3.0
 - Render and preview doodles in light mode whatever mode the system is in, so the same seed draws the same picture on every machine. On a system in
   dark mode, the transparent parts of JPEG images and videos are now white instead of `#121212`, and a doodle with
