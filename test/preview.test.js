@@ -74,7 +74,8 @@ describe('preview window', { skip: !executablePath && 'no browser found' }, () =
 
     after(async () => {
         await browser?.close();
-        server?.kill();
+        // Windows can't remove the directory while the server is still running in it.
+        if (server?.kill()) await once(server, 'exit');
     });
 
     afterEach(async () => {
