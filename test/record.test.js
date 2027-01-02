@@ -94,19 +94,27 @@ describe('record', { skip: !browser && 'no browser found' }, () => {
         return output;
     }
 
-    async function record(name, code, args) {
-        return readMp4(await fs.readFile(await renderFile(name, code, 'mp4', args)));
+    // Records again when there are too few frames, as the Windows runner stalls now and then and gets 3-5
+    // of a running animation. A video that's still because of a bug is still each time.
+    async function record(min, renderVideo) {
+        let info;
+        for (let attempts = process.env.CI ? 3 : 1; attempts > 0; attempts--) {
+            info = readMp4(await fs.readFile(await renderVideo()));
+            if (info.frames >= min) break;
+        }
+        return info;
     }
 
     // The first launch of the browser is slow on the runners, and once recorded a still video on macOS.
     before(() => renderFile('warm-up', spin, 'png', []));
 
     it('should record the doodle at 60fps', async () => {
-        const info = await record('spin', spin, ['-t', '1s', '-x', '2']);
+        const min = minFrames(45);
+        const info = await record(min, () => renderFile('spin', spin, 'mp4', ['-t', '1s', '-x', '2']));
         assert.strictEqual(info.codec, 'av01');
         assert.strictEqual(info.width, 400);
         assert.strictEqual(info.height, 400);
-        assert.ok(info.frames >= minFrames(45), `expected about 60 frames, got ${info.frames}`);
+        assert.ok(info.frames >= min, `expected about 60 frames, got ${info.frames}`);
     });
 
     it('should record the animation from the start', async () => {
@@ -116,24 +124,28 @@ describe('record', { skip: !browser && 'no browser found' }, () => {
             animation: shrink 1s forwards;
             @keyframes shrink { to { transform: scale(.5) } }
         `;
-        const info = await record('once', code, ['-t', '2s']);
-        assert.ok(info.frames >= minFrames(50), `expected about 60 frames of the 1s animation, got ${info.frames}`);
+        const min = minFrames(50);
+        const info = await record(min, () => renderFile('once', code, 'mp4', ['-t', '2s']));
+        assert.ok(info.frames >= min, `expected about 60 frames of the 1s animation, got ${info.frames}`);
     });
 
     // css-doodle pauses when the system reduces motion.
     it('should record the animation when the system reduces motion', async () => {
         const output = path.join(tmpDir, 'reduced.mp4');
+        const min = minFrames(45);
+        let info;
         // Chrome takes the setting from the system, so force it in Chrome, rendering in this process to add the flag.
         defaultAppArgs.push('--force-prefers-reduced-motion');
         try {
-            const options = { output, type: 'css', time: 1000, quiet: true, yes: true };
-            await prepareOutput(options);
-            await render(spin, options);
+            info = await record(min, async () => {
+                const options = { output, type: 'css', time: 1000, quiet: true, yes: true };
+                await prepareOutput(options);
+                return await render(spin, options);
+            });
         } finally {
             defaultAppArgs.pop();
         }
-        const info = readMp4(await fs.readFile(output));
-        assert.ok(info.frames >= minFrames(45), `expected about 60 frames, got ${info.frames}`);
+        assert.ok(info.frames >= min, `expected about 60 frames, got ${info.frames}`);
     });
 });
 
