@@ -2,11 +2,12 @@ name: Test
 
 # Finding and driving the browser differs per platform, so test on all three,
 # on Node.js 24, the one the release is made with.
-# Version tags are left to the release workflow, which tests before publishing
+# Version tags are left to the release workflow, which calls this one before publishing
 on:
     push:
         branches: ['**']
     pull_request:
+    workflow_call:
 
 permissions:
     contents: read

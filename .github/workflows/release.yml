@@ -1,18 +1,25 @@
 name: Release
 
 # `npm version minor && git push --follow-tags` moves the Unreleased notes in CHANGELOG.md
-# under the new version, then this tests, publishes, and makes the GitHub release from them
+# under the new version, then this tests on every platform, publishes only when all of them pass,
+# and makes the GitHub release from the notes
 on:
     push:
         tags: ['v*']
 
 permissions:
-    contents: write # the GitHub release
-    id-token: write # npm trusted publishing, which also signs provenance
+    contents: read
 
 jobs:
+    test:
+        uses: ./.github/workflows/test.yml
+
     publish:
+        needs: test
         runs-on: ubuntu-latest
+        permissions:
+            contents: write # the GitHub release
+            id-token: write # npm trusted publishing, which also signs provenance
         steps:
             - uses: actions/checkout@v5
 
@@ -29,11 +36,6 @@ jobs:
               run: |
                   awk -v head="## [${GITHUB_REF_NAME#v}]" '/^## \[/ { found = index($0, head) == 1; next } found' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
                   grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md" || { echo "no notes for $GITHUB_REF_NAME in CHANGELOG.md"; exit 1; }
-
-            - run: npm ci --no-audit --no-fund
-
-            # the record tests run in the runner's Google Chrome
-            - run: npm test
 
             - run: npm publish
 
